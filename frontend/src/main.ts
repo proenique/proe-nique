@@ -1,3 +1,4 @@
+import { renderForgeView } from './views/forge.js';
 import { renderHomeView } from './views/home.js';
 import { renderServicesView } from './views/services.js';
 import { renderQuoteView } from './views/quote.js';
@@ -106,6 +107,8 @@ async function router(): Promise<void> {
         await renderQuoteView(app);
     } else if (path === '/seo') {
         renderSeoView(app);
+    } else if (path === '/forge') {
+        renderForgeView(app);
     } else if (path === '/plugins') {
         const origin = window.location.origin;
         app.innerHTML = `

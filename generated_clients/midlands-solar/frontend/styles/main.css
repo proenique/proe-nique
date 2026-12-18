@@ -1,0 +1,4 @@
+body { font-family: system-ui, sans-serif; background: #0B0D10; color: #F5F5F1; margin: 0; padding: 2rem; }
+.wrap { max-width: 960px; margin: 0 auto; }
+header { border-bottom: 2px solid #2B3340; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+small { color: #EAB340; font-family: monospace; }

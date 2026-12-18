@@ -511,3 +511,37 @@ def verify_plugin_telemetry(request):
         "tier": lic.tier,
         "hits": lic.request_hits
     }, status=200)
+
+@api_view(['POST'])
+def forge_client_zip(request):
+    """
+    Generates and downloads a signed DRF + TypeScript + Rust starter .zip repository
+    for a new proe-nique inc client website.
+    """
+    from django.http import HttpResponse
+    from .forge import build_client_blueprint_files, package_blueprint_zip
+
+    name = str(request.data.get('project_name', '')).strip()
+    slug = str(request.data.get('project_slug', '')).strip().lower().replace(' ', '-')
+    domain = str(request.data.get('domain', '')).strip().lower()
+    theme = str(request.data.get('theme', 'dark')).strip().lower()
+    plugins = request.data.get('plugins', ['calc', 'pay'])
+
+    if not name or not slug or not domain:
+        return Response({"error": "Project name, slug, and domain are required."}, status=400)
+
+    hub_url = request.build_absolute_uri('/').rstrip('/')
+    sig, files = build_client_blueprint_files(
+        project_name=name,
+        project_slug=slug,
+        domain=domain,
+        plugins=plugins if isinstance(plugins, list) else ['calc'],
+        theme=theme,
+        proe_hub_url=hub_url,
+    )
+    zip_bytes = package_blueprint_zip(slug, files)
+
+    resp = HttpResponse(zip_bytes, content_type='application/zip')
+    resp['Content-Disposition'] = f'attachment; filename={slug}-proe-nique-starter.zip'
+    resp['X-Proe-Signature'] = sig
+    return resp

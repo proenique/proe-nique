@@ -236,5 +236,23 @@ fn proe_nique_engine(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(analyze_html_seo, m)?)?;
     m.add_function(wrap_pyfunction!(generate_plugin_license_key, m)?)?;
     m.add_function(wrap_pyfunction!(verify_plugin_license_key, m)?)?;
+    m.add_function(wrap_pyfunction!(sign_client_origin, m)?)?;
+    m.add_function(wrap_pyfunction!(verify_client_origin, m)?)?;
     Ok(())
+}
+
+const ORIGIN_SECRET_SALT: &str = "PROE-NIQUE-GENUINE-ORIGIN-2026-ZW";
+
+#[pyfunction]
+fn sign_client_origin(project_slug: &str, domain: &str) -> PyResult<String> {
+    let clean_slug = project_slug.trim().to_lowercase();
+    let clean_dom = domain.trim().to_lowercase();
+    let sig = fnv1a_64(&format!("{}:{}:{}", ORIGIN_SECRET_SALT, clean_slug, clean_dom));
+    Ok(format!("PNQ-SIG-{:016X}", sig))
+}
+
+#[pyfunction]
+fn verify_client_origin(project_slug: &str, domain: &str, signature: &str) -> PyResult<bool> {
+    let expected = sign_client_origin(project_slug, domain)?;
+    Ok(expected == signature.trim().to_uppercase())
 }

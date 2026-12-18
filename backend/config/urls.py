@@ -15,6 +15,7 @@ from api.views import (
     plugin_pay_checkout,
     issue_plugin_license,
     verify_plugin_telemetry,
+    forge_client_zip,
 )
 
 urlpatterns = [
@@ -28,6 +29,7 @@ urlpatterns = [
     path('api/plugins/pay/', plugin_pay_checkout, name='plugin-pay'),
     path('api/guard/issue/', issue_plugin_license, name='guard-issue'),
     path('api/guard/verify/', verify_plugin_telemetry, name='guard-verify'),
+    path('api/forge/generate/', forge_client_zip, name='forge-client-zip'),
     path('api/quote/calculate/', compute_heavy_quote, name='compute-heavy-quote'),
     path('api/seo/audit/', run_seo_audit, name='run-seo-audit'),
     path('api/waitlist/mobile/', join_mobile_waitlist, name='join-mobile-waitlist'),

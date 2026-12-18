@@ -1,0 +1,14 @@
+{
+  "generator": "proe-nique inc Proe-Forge v1.0",
+  "project_name": "Midlands Solar",
+  "project_slug": "midlands-solar",
+  "domain": "midlandssolar.co.zw",
+  "origin_signature": "PNQ-SIG-FB38771648306FCE",
+  "enabled_plugins": [
+    "calc",
+    "pay",
+    "fiscal"
+  ],
+  "theme": "dark",
+  "proe_hub_url": "https://proe-nique.co.zw"
+}

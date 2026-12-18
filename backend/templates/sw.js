@@ -5,6 +5,8 @@ const CORE_ASSETS = [
   '/quote',
   '/seo',
   '/plugins',
+  '/forge',
+  '/static/js/views/forge.js',
   '/static/main.css',
   '/static/js/main.js',
   '/static/js/api.js',
