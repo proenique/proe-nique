@@ -1,0 +1,7 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0B0D10"/>
+  <rect x="32" y="32" width="448" height="448" fill="none" stroke="#EAB340" stroke-width="18"/>
+  <rect x="96" y="96" width="110" height="110" fill="#E05A36"/>
+  <text x="96" y="330" font-family="monospace" font-weight="bold" font-size="112" fill="#F5F5F1">PNQ</text>
+  <text x="96" y="400" font-family="monospace" font-weight="bold" font-size="44" fill="#EAB340">PROE-NIQUE</text>
+</svg>
