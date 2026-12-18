@@ -4,7 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0D10">
     <title>proe-nique inc | Southern African Software & Universal Web Plugins</title>
+    <link rel="manifest" href="{% static 'pwa/manifest.json' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'pwa/icon.svg' %}">
     <link rel="stylesheet" href="{% static 'main.css' %}">
 </head>
 <body>
@@ -18,7 +21,10 @@
                 <a href="/services" data-link>Services</a>
                 <a href="/quote" data-link>Quote Engine</a>
                 <a href="/seo" data-link>SEO Grader</a>
-                <a href="/plugins" data-link class="highlight-link">Live Plugins <span class="badge-live">3 LIVE</span></a>
+                <a href="/plugins" data-link class="highlight-link">Live Plugins <span class="badge-live">5 LIVE</span></a>
+                <button type="button" id="pwa-install-btn" class="btn btn-secondary" style="display:none; padding: 0.3rem 0.7rem; font-size: 0.75rem;">
+                    Install App
+                </button>
             </nav>
         </div>
     </header>
@@ -30,8 +36,8 @@
             <div>
                 <strong>proe-nique inc</strong> — Engineered in Southern Africa for global resilience.
             </div>
-            <div class="mono-meta">
-                STACK: DJANGO 5 • RUST PYO3 • ZERO-BUNDLER TS
+            <div class="mono-meta" id="pwa-status-badge">
+                STACK: DJANGO 5 • RUST PYO3 • PWA OFFLINE-READY
             </div>
         </div>
     </footer>

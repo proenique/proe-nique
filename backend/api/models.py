@@ -65,3 +65,35 @@ class ClientInquiry(models.Model):
 
     def __str__(self):
         return f"{self.ticket_code} - {self.full_name} ({self.service_interest})"
+
+class PaymentIntent(models.Model):
+    payment_ref = models.CharField(max_length=24, unique=True)
+    payer_name = models.CharField(max_length=120)
+    payer_phone_or_email = models.CharField(max_length=120)
+    method = models.CharField(max_length=40)
+    currency = models.CharField(max_length=8, default="USD")
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    merchant_ref = models.CharField(max_length=80, blank=True, default="")
+    status = models.CharField(max_length=24, default="PENDING_VERIFY")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.payment_ref} | {self.method} {self.currency} {self.amount} ({self.status})"
+
+class PluginLicense(models.Model):
+    domain = models.CharField(max_length=180, unique=True)
+    client_email = models.EmailField()
+    api_key = models.CharField(max_length=64, unique=True)
+    tier = models.CharField(max_length=24, default="FREE_SADC")
+    active = models.BooleanField(default=True)
+    request_hits = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-request_hits', '-created_at']
+
+    def __str__(self):
+        return f"{self.domain} [{self.tier}] - {self.request_hits} hits"

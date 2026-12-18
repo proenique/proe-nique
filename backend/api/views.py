@@ -401,3 +401,113 @@ def lookup_reference(request):
         })
 
     return Response({"error": "Unrecognized prefix. Use PNQ-..., CHR-..., or INQ-..."}, status=400)
+
+@api_view(['POST'])
+def plugin_pay_checkout(request):
+    """
+    Proe-Pay: Logs SADC mobile money (EcoCash/InnBucks/OneMoney), ZIPIT, or EFT payment intents.
+    """
+    from .models import PaymentIntent
+    payer_name = str(request.data.get('payer_name', '')).strip()
+    contact = str(request.data.get('contact', '')).strip()
+    method = str(request.data.get('method', 'EcoCash USD/ZWG')).strip()
+    currency = str(request.data.get('currency', 'USD')).strip().upper()
+    merchant_ref = str(request.data.get('merchant_ref', 'General Order')).strip()
+
+    try:
+        amount = float(request.data.get('amount', 0))
+    except (ValueError, TypeError):
+        return Response({"error": "Invalid payment amount."}, status=400)
+
+    if not payer_name or not contact or amount <= 0:
+        return Response({"error": "Payer name, phone/email, and positive amount are required."}, status=400)
+
+    pay_ref = f"PAY-{abs(hash(payer_name + contact + str(amount) + method)) % 1000000:06d}"
+    PaymentIntent.objects.update_or_create(
+        payment_ref=pay_ref,
+        defaults={
+            'payer_name': payer_name,
+            'payer_phone_or_email': contact,
+            'method': method,
+            'currency': currency,
+            'amount': round(amount, 2),
+            'merchant_ref': merchant_ref,
+            'status': 'PENDING_VERIFY'
+        }
+    )
+
+    ussd_map = {
+        "EcoCash": "*151*1*1# (Merchant / Send Money)",
+        "OneMoney": "*111# (NetOne OneMoney Transfer)",
+        "InnBucks": "Open InnBucks App -> Send / Pay Merchant",
+        "ZIPIT": "Mobile Banking -> ZIPIT Instant Transfer",
+        "SADC EFT": "Standard Cross-Border / Local Bank EFT"
+    }
+    ussd_hint = next((v for k, v in ussd_map.items() if k.lower() in method.lower()), "*151#")
+
+    return Response({
+        "status": "LOGGED",
+        "payment_ref": pay_ref,
+        "currency": currency,
+        "amount": round(amount, 2),
+        "method": method,
+        "ussd_instruction": ussd_hint,
+        "message": f"Payment intent {pay_ref} generated. Complete transfer using reference {pay_ref}."
+    }, status=201)
+
+@api_view(['POST'])
+def issue_plugin_license(request):
+    """
+    Proe-Guard: Issues a Rust-signed domain API key for embedding proe-core.js.
+    """
+    from .models import PluginLicense
+    raw_domain = str(request.data.get('domain', '')).strip().lower()
+    email = str(request.data.get('client_email', '')).strip().lower()
+    tier = str(request.data.get('tier', 'FREE_SADC')).strip().upper()
+
+    clean_domain = raw_domain.replace('https://', '').replace('http://', '').split('/')[0]
+    if not clean_domain or '.' not in clean_domain:
+        return Response({"error": "Enter a valid domain (e.g., myshop.co.zw)."}, status=400)
+    if not email or '@' not in email:
+        return Response({"error": "Valid client email is required."}, status=400)
+
+    api_key = proe_nique_engine.generate_plugin_license_key(clean_domain, tier)
+    lic, _ = PluginLicense.objects.update_or_create(
+        domain=clean_domain,
+        defaults={
+            'client_email': email,
+            'api_key': api_key,
+            'tier': tier,
+            'active': True
+        }
+    )
+    return Response({
+        "domain": lic.domain,
+        "tier": lic.tier,
+        "api_key": lic.api_key,
+        "embed_example": f'<script src="http://127.0.0" data-plugin="calc" data-key="{lic.api_key}" data-theme="dark"></script>'
+    }, status=201)
+
+@api_view(['POST'])
+def verify_plugin_telemetry(request):
+    """
+    Proe-Guard: Verifies a client site's Rust key signature and increments hit telemetry.
+    """
+    from .models import PluginLicense
+    domain = str(request.data.get('domain', '')).strip().lower()
+    api_key = str(request.data.get('api_key', '')).strip().upper()
+
+    lic = PluginLicense.objects.filter(api_key=api_key, active=True).first()
+    if not lic:
+        return Response({"verified": False, "status": "UNLICENSED_DEMO"}, status=200)
+
+    is_valid = proe_nique_engine.verify_plugin_license_key(lic.domain, lic.tier, api_key)
+    if is_valid:
+        lic.request_hits += 1
+        lic.save(update_fields=['request_hits'])
+    return Response({
+        "verified": is_valid,
+        "domain": lic.domain,
+        "tier": lic.tier,
+        "hits": lic.request_hits
+    }, status=200)

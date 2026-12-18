@@ -2,27 +2,28 @@ import csv
 from django.contrib import admin
 from django.db.models import Sum
 from django.http import HttpResponse
-from .models import ProjectQuote, ChronosBooking, MobileWaitlist, ClientInquiry
+from .models import (
+    ProjectQuote,
+    ChronosBooking,
+    MobileWaitlist,
+    ClientInquiry,
+    PaymentIntent,
+    PluginLicense,
+)
 
 admin.site.site_header = "proe-nique inc — SADC Operations Console"
 admin.site.site_title = "proe-nique Admin"
-admin.site.index_title = "Quotes, Bookings, Inquiries & Mobile Waitlist"
+admin.site.index_title = "Quotes, Bookings, Payments, Licenses & Waitlist"
 
 def export_as_csv(modeladmin, request, queryset):
-    """
-    Generic, low-RAM CSV exporter for any selected Django Admin records.
-    """
     meta = modeladmin.model._meta
     field_names = [field.name for field in meta.fields]
-
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = f'attachment; filename=proe_nique_{meta.model_name}s.csv'
     writer = csv.writer(response)
-
     writer.writerow(field_names)
     for obj in queryset:
         writer.writerow([getattr(obj, field) for field in field_names])
-
     return response
 
 export_as_csv.short_description = "Export selected rows to CSV"
@@ -56,7 +57,22 @@ class ClientInquiryAdmin(admin.ModelAdmin):
     search_fields = ('ticket_code', 'full_name', 'contact_info', 'message')
     actions = [export_as_csv]
 
-# Inject live operations summary metrics into the main /admin/ index view
+@admin.register(PaymentIntent)
+class PaymentIntentAdmin(admin.ModelAdmin):
+    list_display = ('payment_ref', 'payer_name', 'method', 'currency', 'amount', 'status', 'created_at')
+    list_filter = ('method', 'currency', 'status')
+    search_fields = ('payment_ref', 'payer_name', 'payer_phone_or_email', 'merchant_ref')
+    list_editable = ('status',)
+    actions = [export_as_csv]
+
+@admin.register(PluginLicense)
+class PluginLicenseAdmin(admin.ModelAdmin):
+    list_display = ('domain', 'tier', 'api_key', 'request_hits', 'active', 'client_email')
+    list_filter = ('tier', 'active')
+    search_fields = ('domain', 'client_email', 'api_key')
+    list_editable = ('tier', 'active')
+    actions = [export_as_csv]
+
 _original_index = admin.site.index
 
 def custom_admin_index(request, extra_context=None):

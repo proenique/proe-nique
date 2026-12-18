@@ -243,3 +243,89 @@ async function renderRemotePulse(host: HTMLElement, apiBase: string): Promise<vo
         renderRemoteCalc(mountEl, apiBase);
     }
 })();
+
+// Register Proe-Fiscal standalone support for data-plugin="fiscal"
+(function registerFiscalStandalone() {
+    const scripts = document.querySelectorAll('script[src*="proe-core.js"][data-plugin="fiscal"]');
+    scripts.forEach((s) => {
+        const host = s.nextElementSibling as HTMLElement | null;
+        if (!host || !host.classList.contains('proe-widget-host')) return;
+        host.innerHTML = `
+            <div class="proe-w-head">
+                <div><div class="proe-w-kicker">// PROE-FISCAL UNIVERSAL</div><strong>SADC Quick Tax Invoice Calculator</strong></div>
+                <span class="proe-w-badge">15% VAT READY</span>
+            </div>
+            <div class="proe-w-grid">
+                <div class="proe-w-field"><label>Item / Service</label><input type="text" class="pf-s-desc" value="Consulting Services"></div>
+                <div class="proe-w-field"><label>Amount (Excl. VAT)</label><input type="number" class="pf-s-amt" value="250" step="any"></div>
+                <div class="proe-w-field"><label>Currency</label><select class="pf-s-curr"><option value="USD">USD ($)</option><option value="ZWG">ZWG (ZiG)</option><option value="ZAR">ZAR (R)</option></select></div>
+                <div class="proe-w-field"><label>VAT</label><select class="pf-s-vat"><option value="0.15">ZW 15%</option><option value="0.155">ZIMRA 15.5%</option><option value="0">0%</option></select></div>
+            </div>
+            <div class="proe-w-res pf-s-out"></div>
+            <div class="proe-w-powered">Powered by <a href="${new URL((s as HTMLScriptElement).src).origin}" target="_blank">proe-nique inc</a></div>
+        `;
+        const amt = host.querySelector('.pf-s-amt') as HTMLInputElement;
+        const curr = host.querySelector('.pf-s-curr') as HTMLSelectElement;
+        const vat = host.querySelector('.pf-s-vat') as HTMLSelectElement;
+        const out = host.querySelector('.pf-s-out') as HTMLElement;
+        const calc = () => {
+            const net = parseFloat(amt.value) || 0;
+            const rate = parseFloat(vat.value) || 0;
+            const tax = net * rate;
+            const tot = net + tax;
+            const sym = curr.value === 'ZWG' ? 'ZiG' : curr.value === 'ZAR' ? 'R' : '$';
+            out.innerHTML = `
+                <div class="proe-w-stat"><span>NET</span><strong>${sym} ${net.toFixed(2)}</strong></div>
+                <div class="proe-w-stat"><span>VAT</span><strong>${sym} ${tax.toFixed(2)}</strong></div>
+                <div class="proe-w-stat"><span>INVOICE TOTAL</span><strong style="color:var(--accent-terracotta)">${sym} ${tot.toFixed(2)}</strong></div>
+            `;
+        };
+        [amt, curr, vat].forEach(el => el.addEventListener('input', calc));
+        calc();
+    });
+})();
+
+// Register Proe-Pay standalone support for data-plugin="pay"
+(function registerPayStandalone() {
+    const scripts = document.querySelectorAll('script[src*="proe-core.js"][data-plugin="pay"]');
+    scripts.forEach((s) => {
+        const host = s.nextElementSibling as HTMLElement | null;
+        if (!host || !host.classList.contains('proe-widget-host')) return;
+        const apiBase = new URL((s as HTMLScriptElement).src).origin;
+        host.innerHTML = `
+            <div class="proe-w-head">
+                <div><div class="proe-w-kicker">// PROE-PAY UNIVERSAL</div><strong>EcoCash / InnBucks / ZIPIT Checkout</strong></div>
+                <span class="proe-w-badge">SADC RAILS</span>
+            </div>
+            <form class="proe-w-grid ppay-s-form">
+                <div class="proe-w-field"><label>Your Name</label><input type="text" class="ppay-s-name" placeholder="Full Name" required></div>
+                <div class="proe-w-field"><label>Phone / Email</label><input type="text" class="ppay-s-contact" placeholder="+263 77..." required></div>
+                <div class="proe-w-field"><label>Rail</label><select class="ppay-s-method"><option>EcoCash (USD / ZWG)</option><option>InnBucks (USD)</option><option>ZIPIT / ZimSwitch</option></select></div>
+                <div class="proe-w-field"><label>Amount (USD)</label><input type="number" class="ppay-s-amt" value="25" step="any" required></div>
+                <div class="proe-w-field" style="justify-content:flex-end;"><button type="submit" class="proe-w-btn">Pay & Get Ref</button></div>
+            </form>
+            <div class="proe-w-res ppay-s-out" style="grid-template-columns:1fr;"><span style="font-family:var(--font-mono);font-size:0.8rem;">Select EcoCash (*151#), InnBucks, or ZIPIT to generate your payment code.</span></div>
+            <div class="proe-w-powered">Powered by <a href="${apiBase}" target="_blank">proe-nique inc</a></div>
+        `;
+        const form = host.querySelector('.ppay-s-form') as HTMLFormElement;
+        const out = host.querySelector('.ppay-s-out') as HTMLElement;
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch(`${apiBase}/api/plugins/pay/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    payer_name: (host.querySelector('.ppay-s-name') as HTMLInputElement).value,
+                    contact: (host.querySelector('.ppay-s-contact') as HTMLInputElement).value,
+                    method: (host.querySelector('.ppay-s-method') as HTMLSelectElement).value,
+                    currency: "USD",
+                    amount: parseFloat((host.querySelector('.ppay-s-amt') as HTMLInputElement).value) || 0
+                })
+            });
+            const data = await res.json();
+            out.innerHTML = res.ok
+                ? `<strong style="color:#4ADE80;font-family:var(--font-mono);">✓ Ref ${data.payment_ref}: ${data.ussd_instruction}</strong>`
+                : `<strong style="color:var(--accent-terracotta);font-family:var(--font-mono);">${data.error}</strong>`;
+        });
+    });
+})();
