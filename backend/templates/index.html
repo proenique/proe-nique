@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>proe-nique inc | Southern African Software & Universal Web Plugins</title>
+    <link rel="stylesheet" href="{% static 'main.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container nav-flex">
+            <a href="/" class="brand" data-link>
+                <span class="brand-mark">■</span> PROE-NIQUE <span class="inc">INC</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/" data-link>Home</a>
+                <a href="/services" data-link>Services</a>
+                <a href="/quote" data-link>Quote Engine</a>
+                <a href="/seo" data-link>SEO Grader</a>
+                <a href="/plugins" data-link class="highlight-link">Live Plugins <span class="badge-live">3 LIVE</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="app" class="container"></main>
+
+    <footer class="footer">
+        <div class="container footer-flex">
+            <div>
+                <strong>proe-nique inc</strong> — Engineered in Southern Africa for global resilience.
+            </div>
+            <div class="mono-meta">
+                STACK: DJANGO 5 • RUST PYO3 • ZERO-BUNDLER TS
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

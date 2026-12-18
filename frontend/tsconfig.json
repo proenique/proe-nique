@@ -1,0 +1,13 @@
+{
+    "compilerOptions": {
+      "target": "ES2022",
+      "module": "ES2022",
+      "moduleResolution": "node",
+      "outDir": "../backend/static_dist/js",
+      "rootDir": "./src",
+      "strict": true,
+      "removeComments": true
+    },
+    "include": ["src/**/*"]
+  }
+  

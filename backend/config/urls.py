@@ -1,0 +1,30 @@
+from django.contrib import admin
+from django.urls import path, re_path
+from django.views.generic import RedirectView
+from api.views import (
+    SPAIndexView,
+    services_catalog,
+    plugin_calc_rates,
+    compute_heavy_quote,
+    run_seo_audit,
+    plugin_chronos,
+    plugin_pulse_chat,
+    join_mobile_waitlist,
+    submit_client_inquiry,
+    lookup_reference,
+)
+
+urlpatterns = [
+    path('admin', RedirectView.as_view(url='/admin/', permanent=True)),
+    path('admin/', admin.site.urls),
+    path('api/services/', services_catalog, name='services-catalog'),
+    path('api/plugins/calc/rates/', plugin_calc_rates, name='plugin-calc-rates'),
+    path('api/plugins/chronos/', plugin_chronos, name='plugin-chronos'),
+    path('api/plugins/pulse/', plugin_pulse_chat, name='plugin-pulse'),
+    path('api/quote/calculate/', compute_heavy_quote, name='compute-heavy-quote'),
+    path('api/seo/audit/', run_seo_audit, name='run-seo-audit'),
+    path('api/waitlist/mobile/', join_mobile_waitlist, name='join-mobile-waitlist'),
+    path('api/inquiry/', submit_client_inquiry, name='submit-client-inquiry'),
+    path('api/lookup/', lookup_reference, name='lookup-reference'),
+    re_path(r'^(?!api/|static/|admin).*$', SPAIndexView.as_view(), name='spa-shell'),
+]

@@ -1,0 +1,32 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+{% if proe_stats %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 24px;">
+    <div style="background: #14181F; border: 2px solid #2B3340; border-top: 4px solid #E05A36; padding: 14px; color: #F5F5F1;">
+        <div style="font-size: 11px; text-transform: uppercase; color: #9CA3AF; letter-spacing: 0.05em;">Locked USD Pipeline</div>
+        <div style="font-size: 22px; font-weight: 800; color: #EAB340; margin-top: 4px;">${{ proe_stats.pipeline_usd }}</div>
+        <div style="font-size: 11px; color: #9CA3AF; margin-top: 2px;">{{ proe_stats.locked_quotes }} locked / {{ proe_stats.total_quotes }} total quotes</div>
+    </div>
+
+    <div style="background: #14181F; border: 2px solid #2B3340; border-top: 4px solid #EAB340; padding: 14px; color: #F5F5F1;">
+        <div style="font-size: 11px; text-transform: uppercase; color: #9CA3AF; letter-spacing: 0.05em;">Chronos Bookings</div>
+        <div style="font-size: 22px; font-weight: 800; margin-top: 4px;">{{ proe_stats.bookings_count }}</div>
+        <div style="font-size: 11px; color: #4ADE80; margin-top: 2px;">CAT / SAST Confirmed</div>
+    </div>
+
+    <div style="background: #14181F; border: 2px solid #2B3340; border-top: 4px solid #EAB340; padding: 14px; color: #F5F5F1;">
+        <div style="font-size: 11px; text-transform: uppercase; color: #9CA3AF; letter-spacing: 0.05em;">Mobile Beta Waitlist</div>
+        <div style="font-size: 22px; font-weight: 800; margin-top: 4px;">{{ proe_stats.waitlist_count }}</div>
+        <div style="font-size: 11px; color: #9CA3AF; margin-top: 2px;">PNQ-04 Priority Passes</div>
+    </div>
+
+    <div style="background: #14181F; border: 2px solid #2B3340; border-top: 4px solid #E05A36; padding: 14px; color: #F5F5F1;">
+        <div style="font-size: 11px; text-transform: uppercase; color: #9CA3AF; letter-spacing: 0.05em;">Open Client Inquiries</div>
+        <div style="font-size: 22px; font-weight: 800; color: #E05A36; margin-top: 4px;">{{ proe_stats.open_inquiries }}</div>
+        <div style="font-size: 11px; color: #9CA3AF; margin-top: 2px;">Awaiting Desk Follow-Up</div>
+    </div>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

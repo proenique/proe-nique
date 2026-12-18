@@ -1,0 +1,34 @@
+# Python & Django
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.whl
+
+# SQLite Database & Local Backups
+backend/db.sqlite3
+backend/db.sqlite3-journal
+backups/
+
+# WhiteNoise & Compiled Frontend Output
+backend/staticfiles/
+backend/static_dist/
+
+# Node & TypeScript
+frontend/node_modules/
+*.tsbuildinfo
+npm-debug.log*
+
+# Rust & Cargo Build Artifacts
+rust_engine/target/
+**/*.rs.bk
+
+# Environment & System Files
+.env
+*.service
+.DS_Store
+Thumbs.db

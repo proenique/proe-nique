@@ -1,0 +1,17 @@
+[package]
+name = "proe_nique_engine"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "proe_nique_engine"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.21.2", features = ["extension-module"] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = "s"
+strip = true
